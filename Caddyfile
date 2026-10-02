@@ -1,0 +1,8 @@
+:80 {
+	root * /srv
+	encode zstd gzip
+
+	# TanStack Router handles routes in the browser.
+	try_files {path} /index.html
+	file_server
+}

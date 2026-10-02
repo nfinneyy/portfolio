@@ -1,0 +1,25 @@
+name: portfolio
+
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    restart: unless-stopped
+    expose:
+      - "80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=homelab"
+      - "traefik.http.routers.portfolio.rule=Host(`${TRAEFIK_HOST:-portfolio.weeboo.xyz}`)"
+      - "traefik.http.routers.portfolio.entrypoints=websecure"
+      - "traefik.http.routers.portfolio.tls=true"
+      - "traefik.http.routers.portfolio.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
+      - "traefik.http.services.portfolio.loadbalancer.server.port=80"
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

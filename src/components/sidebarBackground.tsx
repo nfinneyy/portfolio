@@ -33,7 +33,7 @@ export function SidebarBackground({ children }: { children: React.ReactNode }) {
           'linear-gradient(to bottom in srgb, var(--color-blue-950), var(--color-blue-800))',
       }}
     >
-      <div className="relative z-10 p-8 flex flex-col -space-y-1 gap-4">
+      <div className="relative z-10 p-10 flex flex-col -space-y-1 gap-4">
         {children}
       </div>
 

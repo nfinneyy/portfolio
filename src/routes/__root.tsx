@@ -16,8 +16,11 @@ function RootComponent() {
   return (
     <>
       <CustomCursor />
-      <div className="flex h-screen w-screen bg-blue-100">
-        <Sidebar />
+      <div className="crt-overlay" aria-hidden="true" />
+      <div className="flex min-h-screen w-full bg-blue-100">
+        <div className="sticky top-0 h-screen shrink-0">
+          <Sidebar />
+        </div>
         <div className="flex-1 ml-10">
           <Outlet />
         </div>

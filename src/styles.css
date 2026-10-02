@@ -11,6 +11,109 @@ body,
   min-height: 100%;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 2rem;
+}
+
 body {
   margin: 0;
+}
+
+.project-static-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.8'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: static-jitter 180ms steps(2, jump-none) infinite;
+  opacity: 0.65;
+}
+
+.project-static-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 32%) 0,
+    rgb(0 0 0 / 32%) 3px,
+    rgb(176 210 224 / 10%) 5px
+  );
+}
+
+.project-static-sweep {
+  top: -3rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(210 239 255 / 8%) 30%,
+    rgb(210 239 255 / 38%) 50%,
+    rgb(210 239 255 / 8%) 70%,
+    transparent
+  );
+  animation: static-sweep 2.8s ease-in-out infinite;
+}
+
+@keyframes static-jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-7px, 4px);
+  }
+  50% {
+    transform: translate(5px, -6px);
+  }
+  75% {
+    transform: translate(8px, 5px);
+  }
+  100% {
+    transform: translate(-4px, -3px);
+  }
+}
+
+@keyframes static-sweep {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100% + 12rem));
+  }
+}
+
+.crt-overlay {
+  position: fixed;
+  inset: -6px 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgb(0 0 0 / 4%) 3px,
+    rgb(0 0 0 / 4%) 6px
+  );
+  animation: crt-scanline-scroll 1.5s linear infinite;
+}
+
+@keyframes crt-scanline-scroll {
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .crt-overlay {
+    animation: none;
+  }
+
+  .project-static-noise,
+  .project-static-sweep {
+    animation: none;
+  }
+}
+
+@media print {
+  .crt-overlay {
+    display: none;
+  }
 }
