@@ -28,12 +28,15 @@ export function ProjectsSection() {
   const [portfolioOpen, setPortfolioOpen] = useState(false)
 
   return (
-    <section id="projects" className=" px-10 py-24 sm:px-16 lg:px-24">
+    <section
+      id="projects"
+      className=" px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
+    >
       <h2 className="mb-14 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950">
         Projects
       </h2>
 
-      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-7">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4 2xl:gap-7">
         <LayoutGroup id="projects">
           <Dialog open={portfolioOpen} onOpenChange={setPortfolioOpen}>
             <DialogTrigger asChild>
@@ -76,7 +79,7 @@ export function ProjectsSection() {
                         stiffness: 260,
                         damping: 28,
                       }}
-                      className="max-h-[85vh] overflow-y-auto rounded-[2rem] border-4 border-blue-950 bg-blue-50 p-7 shadow-2xl sm:p-10"
+                      className="max-h-[85dvh] overflow-y-auto rounded-[2rem] border-4 border-blue-950 bg-blue-50 p-5 shadow-2xl sm:p-10"
                     >
                       <DialogClose
                         className="absolute right-5 top-5 rounded-full p-2 text-blue-950 transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
@@ -90,7 +93,7 @@ export function ProjectsSection() {
                         style={portfolioBackground}
                       >
                         <div className="flex h-full items-center justify-center bg-blue-950/20">
-                          <span className="text-4xl font-black text-white sm:text-6xl">
+                          <span className="text-3xl font-black text-white sm:text-6xl">
                             Portfolio
                           </span>
                         </div>

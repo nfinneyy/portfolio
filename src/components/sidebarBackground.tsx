@@ -1,5 +1,15 @@
 import { motion, useTime, useTransform } from 'motion/react'
 import { useId } from 'react'
+import type { CSSProperties } from 'react'
+
+// Stable variation keeps the bubbles from jumping when the sidebar re-renders.
+const bubbles = Array.from({ length: 18 }, (_, index) => ({
+  size: 10 + ((index * 37 + 13) % 47),
+  left: 4 + ((index * 43 + 7) % 83),
+  duration: 12 + ((index * 7) % 17),
+  delay: -((index * 11 + 3) % 29),
+  drift: ((index * 17) % 49) - 24,
+}))
 
 // Move overlapping ripples down the edge at a steady speed, without keyframes.
 function waterPath(time: number) {
@@ -27,18 +37,39 @@ export function SidebarBackground({ children }: { children: React.ReactNode }) {
 
   return (
     <aside
-      className="relative h-screen w-80"
+      className="relative w-full lg:h-screen lg:w-80"
       style={{
         backgroundImage:
           'linear-gradient(to bottom in srgb, var(--color-blue-950), var(--color-blue-800))',
       }}
     >
-      <div className="relative z-10 p-10 flex flex-col -space-y-1 gap-4">
+      <div
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        {bubbles.map((bubble, index) => (
+          <span
+            key={index}
+            className="sidebar-bubble absolute rounded-full bg-blue-200/20"
+            style={
+              {
+                width: bubble.size,
+                height: bubble.size,
+                left: `${bubble.left}%`,
+                '--bubble-duration': `${bubble.duration}s`,
+                '--bubble-delay': `${bubble.delay}s`,
+                '--bubble-drift': `${bubble.drift}px`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <div className="relative z-10 flex flex-col gap-5 p-6 sm:p-10 lg:-space-y-1 lg:gap-4">
         {children}
       </div>
 
       <svg
-        className="absolute left-full top-0 h-full w-18"
+        className="absolute left-full top-0 hidden h-full w-18 lg:block"
         viewBox="0 0 100 1000"
         preserveAspectRatio="none"
       >

@@ -66,16 +66,19 @@ const columns = [
 
 export function TechStackSection() {
   return (
-    <section id="tech-stack" className="px-10 py-24 sm:px-16 lg:px-24">
+    <section
+      id="tech-stack"
+      className="px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
+    >
       <h2 className="mb-14 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950">
         Tech Stack
       </h2>
 
-      <div className="grid min-h-[32rem] overflow-hidden rounded-3xl border-4-50 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid min-h-[32rem] overflow-hidden rounded-3xl border-4-50 sm:grid-cols-2 2xl:grid-cols-4">
         {columns.map(({ title, technologies }) => (
           <article
             key={title}
-            className="flex min-h-80 flex-col border-transparent p-7 not-last:border-b-4 sm:[&:nth-child(odd)]:border-r-4 sm:[&:nth-child(3)]:border-b-0 xl:min-h-[32rem] xl:not-last:border-r-4 xl:not-last:border-b-0"
+            className="flex min-h-80 flex-col min-w-0 border-transparent p-3 sm:p-5 not-last:border-b-4 sm:[&:nth-child(odd)]:border-r-4 sm:[&:nth-child(3)]:border-b-0 2xl:min-h-[32rem] 2xl:not-last:border-r-4 2xl:not-last:border-b-0"
           >
             <h3 className="text-2xl font-black uppercase tracking-wide text-blue-900">
               {title}
@@ -85,13 +88,13 @@ export function TechStackSection() {
               {technologies.map(({ name, icon: Icon }) => (
                 <li
                   key={name}
-                  className="flex items-center gap-3 text-lg font-bold text-blue-950 bg-white rounded-lg p-4"
+                  className="flex min-w-0 items-center gap-3 text-lg font-bold text-blue-950 bg-white rounded-lg p-4"
                 >
                   <Icon
                     className="size-7 shrink-0 text-blue-700"
                     aria-hidden="true"
                   />
-                  <span>{name}</span>
+                  <span className="min-w-0 break-words">{name}</span>
                 </li>
               ))}
             </ul>

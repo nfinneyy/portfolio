@@ -40,26 +40,30 @@ export function AboutSection({
   return (
     <section
       id="about"
-      className="flex items-start justify-between gap-12 px-10 py-24 pt-16 sm:px-16 lg:px-24"
+      className="flex items-start justify-between gap-8 px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
-      <div className="max-w-4xl">
+      <div className="min-w-0 max-w-4xl">
         <motion.div
-          className="mb-7 flex w-max max-w-none whitespace-nowrap text-[clamp(2.5rem,7vw,6rem)] font-black leading-[0.98] tracking-tight text-blue-950"
+          className="mb-7 flex flex-wrap text-[clamp(2.5rem,5vw,6rem)] font-black leading-[0.98] tracking-tight text-blue-950"
           initial="hidden"
           animate="visible"
           transition={{ staggerChildren: 0.045, delayChildren: 0.18 }}
           aria-label={title}
           onAnimationComplete={() => setTitleComplete(true)}
         >
-          {title.split('').map((character, index) => (
-            <motion.span
-              key={`${character}-${index}`}
-              variants={letterVariants}
-              className={character === ' ' ? 'w-[0.28em]' : 'inline-block'}
-              aria-hidden="true"
-            >
-              {character === ' ' ? '\u00a0' : character}
-            </motion.span>
+          {title.split(' ').map((word, wordIndex) => (
+            <span key={wordIndex} className="mr-[0.28em] inline-flex">
+              {word.split('').map((character, index) => (
+                <motion.span
+                  key={`${character}-${index}`}
+                  variants={letterVariants}
+                  className={character === ' ' ? 'w-[0.28em]' : 'inline-block'}
+                  aria-hidden="true"
+                >
+                  {character === ' ' ? '\u00a0' : character}
+                </motion.span>
+              ))}
+            </span>
           ))}
         </motion.div>
 
@@ -107,7 +111,7 @@ export function AboutSection({
       <motion.img
         src="/headshot.png"
         alt="Noah Finney"
-        className="hidden h-56 w-56 shrink-0 rounded-full object-cover shadow-2xl ring-12 ring-white lg:mr-12 lg:block xl:h-72 xl:w-72"
+        className="hidden h-56 w-56 shrink-0 rounded-full object-cover shadow-2xl ring-12 ring-white 2xl:block 2xl:h-64 2xl:w-64"
         initial={{ opacity: 0, scale: 0.86, y: 18 }}
         animate={
           subtitleComplete

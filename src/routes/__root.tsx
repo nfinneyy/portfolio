@@ -1,4 +1,4 @@
-import { Link, Outlet, createRootRoute } from '@tanstack/react-router'
+import { Outlet, createRootRoute } from '@tanstack/react-router'
 
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
@@ -17,11 +17,9 @@ function RootComponent() {
     <>
       <CustomCursor />
       <div className="crt-overlay" aria-hidden="true" />
-      <div className="flex min-h-screen w-full bg-blue-100">
-        <div className="sticky top-0 h-screen shrink-0">
-          <Sidebar />
-        </div>
-        <div className="flex-1 ml-10">
+      <div className="flex min-h-screen w-full flex-col bg-blue-100 lg:flex-row">
+        <Sidebar />
+        <div className="min-w-0 flex-1 lg:ml-10">
           <Outlet />
         </div>
       </div>

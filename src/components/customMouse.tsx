@@ -20,7 +20,8 @@ export function CustomCursor() {
   })
 
   useEffect(() => {
-    const handleMouseMove = (event: MouseEvent) => {
+    const handleMouseMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
       x.set(event.clientX)
       y.set(event.clientY)
 
@@ -35,10 +36,10 @@ export function CustomCursor() {
       }
     }
 
-    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('pointermove', handleMouseMove)
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('pointermove', handleMouseMove)
     }
   }, [x, y])
 
@@ -50,7 +51,8 @@ export function CustomCursor() {
 
   return (
     <motion.div
-      className="pointer-events-none fixed left-0 top-0 z-[9999] h-10 w-10"
+      aria-hidden="true"
+      className="custom-cursor pointer-events-none fixed left-0 top-0 z-[9999] h-10 w-10"
       style={{
         x: springX,
         y: springY,
