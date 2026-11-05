@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
-import type { Variants } from 'framer-motion'
+import { motion } from 'motion/react'
+import type { Variants } from 'motion/react'
 import { useState } from 'react'
 
 const title = 'Hello, I am Noah Finney'

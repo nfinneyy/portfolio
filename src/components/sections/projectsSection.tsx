@@ -1,4 +1,4 @@
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useState } from 'react'
 import { FiX } from 'react-icons/fi'
 

@@ -1,6 +1,6 @@
 import { SidebarBackground } from './sidebarBackground'
 import { Link } from '@tanstack/react-router'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 function SidebarButton({
   to,

@@ -12,11 +12,16 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=homelab"
-      - "traefik.http.routers.portfolio.rule=Host(`${TRAEFIK_HOST:-portfolio.weeboo.xyz}`)"
+      - "traefik.http.routers.portfolio.rule=Host(`${TRAEFIK_HOST:-noahfinney.com}`) || Host(`${TRAEFIK_WWW_HOST:-www.noahfinney.com}`)"
       - "traefik.http.routers.portfolio.entrypoints=websecure"
       - "traefik.http.routers.portfolio.tls=true"
-      - "traefik.http.routers.portfolio.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-myresolver}"
+      - "traefik.http.routers.portfolio.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-namecheaphttp}"
       - "traefik.http.services.portfolio.loadbalancer.server.port=80"
+      - "traefik.http.routers.portfolio-http.rule=Host(`${TRAEFIK_HOST:-noahfinney.com}`) || Host(`${TRAEFIK_WWW_HOST:-www.noahfinney.com}`)"
+      - "traefik.http.routers.portfolio-http.entrypoints=web"
+      - "traefik.http.routers.portfolio-http.middlewares=portfolio-https"
+      - "traefik.http.middlewares.portfolio-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.portfolio-https.redirectscheme.permanent=true"
     networks:
       - homelab
 

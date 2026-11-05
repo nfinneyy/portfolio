@@ -1,4 +1,4 @@
-import { motion, useTime, useTransform } from 'framer-motion'
+import { motion, useTime, useTransform } from 'motion/react'
 import { useId } from 'react'
 
 // Move overlapping ripples down the edge at a steady speed, without keyframes.
