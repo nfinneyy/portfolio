@@ -52,7 +52,7 @@ export function CustomCursor() {
   return (
     <motion.div
       aria-hidden="true"
-      className="custom-cursor pointer-events-none fixed left-0 top-0 z-[9999] h-10 w-10"
+      className="custom-cursor pointer-events-none fixed left-0 top-0 z-[10002] h-10 w-10"
       style={{
         x: springX,
         y: springY,
