@@ -40,7 +40,7 @@ export function AboutSection({
   return (
     <section
       id="about"
-      className="flex items-start justify-between gap-8 px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
+      className="flex flex-col items-start justify-between gap-10 px-5 pb-16 pt-24 2xl:flex-row sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
       <div className="min-w-0 max-w-4xl">
         <motion.div
@@ -111,7 +111,7 @@ export function AboutSection({
       <motion.img
         src="/headshot.png"
         alt="Noah Finney"
-        className="hidden h-56 w-56 shrink-0 rounded-full object-cover shadow-2xl ring-12 ring-white 2xl:block 2xl:h-64 2xl:w-64"
+        className="order-first mx-auto size-40 shrink-0 rounded-full object-cover shadow-2xl ring-8 ring-white sm:size-48 2xl:order-last 2xl:mx-0 2xl:size-64 2xl:ring-12"
         initial={{ opacity: 0, scale: 0.86, y: 18 }}
         animate={
           subtitleComplete

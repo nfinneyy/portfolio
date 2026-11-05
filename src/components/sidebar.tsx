@@ -1,7 +1,8 @@
 import { SidebarBackground } from './sidebarBackground'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import { FiMenu, FiX } from 'react-icons/fi'
 
 function SidebarButton({
@@ -33,65 +34,85 @@ function SidebarButton({
   )
 }
 
+function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <nav
+      aria-label="Main navigation"
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest('a')) onNavigate?.()
+      }}
+      className="flex flex-col gap-5 lg:-space-y-1 lg:gap-4"
+    >
+      <SidebarButton to="/#about" rotate={-2}>
+        About Me
+      </SidebarButton>
+      <SidebarButton to="/#tech-stack" rotate={2}>
+        Tech Stack
+      </SidebarButton>
+      <SidebarButton to="/#experience" rotate={2}>
+        Experience
+      </SidebarButton>
+      <SidebarButton to="/#projects" rotate={-2}>
+        Projects
+      </SidebarButton>
+      <SidebarButton to="/#contact" rotate={2}>
+        Contact
+      </SidebarButton>
+    </nav>
+  )
+}
+
 export function Sidebar() {
   const [open, setOpen] = useState(false)
-  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false)
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
 
   return (
-    <header className="sticky top-0 z-40 shrink-0 lg:h-screen lg:w-80">
-      <div className="flex h-16 items-center justify-between bg-blue-950 px-5 text-blue-100 lg:hidden">
-        <a href="#about" className="font-bold" onClick={() => setOpen(false)}>
-          Noah Finney
-        </a>
-        <button
-          ref={toggleRef}
-          type="button"
-          aria-label={open ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={open}
-          aria-controls="portfolio-navigation"
-          className="rounded-lg p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-200"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <FiX className="size-6" /> : <FiMenu className="size-6" />}
-        </button>
-      </div>
-      <nav
-        id="portfolio-navigation"
-        aria-label="Main navigation"
-        className={`${open ? 'block' : 'hidden'} max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-xl lg:block lg:max-h-none lg:overflow-visible lg:shadow-none`}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            setOpen(false)
-            toggleRef.current?.focus()
-          }
-        }}
-        onClick={(event) => {
-          if ((event.target as HTMLElement).closest('a')) {
-            setOpen(false)
-            if (window.matchMedia('(width < 64rem)').matches) {
-              toggleRef.current?.focus()
-            }
-          }
-        }}
-      >
+    <>
+      <aside className="sticky top-0 z-40 hidden h-screen w-80 shrink-0 lg:block">
         <SidebarBackground>
-          <SidebarButton to="/#about" rotate={-2}>
-            About Me
-          </SidebarButton>
-          <SidebarButton to="/#tech-stack" rotate={2}>
-            Tech Stack
-          </SidebarButton>
-          <SidebarButton to="/#experience" rotate={2}>
-            Experience
-          </SidebarButton>
-          <SidebarButton to="/#projects" rotate={-2}>
-            Projects
-          </SidebarButton>
-          <SidebarButton to="/#contact" rotate={2}>
-            Contact
-          </SidebarButton>
+          <SidebarLinks />
         </SidebarBackground>
-      </nav>
-    </header>
+      </aside>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger asChild>
+          <button
+            type="button"
+            aria-label="Open navigation"
+            className="fixed right-5 top-5 z-50 rounded-full bg-blue-950 p-3 text-blue-100 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 lg:hidden"
+          >
+            <FiMenu className="size-6" aria-hidden="true" />
+          </button>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className="drawer-overlay fixed inset-0 z-[10000] bg-blue-950/45 backdrop-blur-sm" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="mobile-drawer fixed inset-y-0 right-0 z-[10001] h-dvh w-[min(20rem,calc(100%-3rem))] outline-none"
+          >
+            <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+            <SidebarBackground edge="left">
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Close navigation"
+                  className="absolute right-5 top-5 rounded-full p-3 text-blue-100 focus-visible:outline-2 focus-visible:outline-blue-200"
+                >
+                  <FiX className="size-6" aria-hidden="true" />
+                </button>
+              </Dialog.Close>
+              <SidebarLinks onNavigate={() => setOpen(false)} />
+            </SidebarBackground>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
   )
 }

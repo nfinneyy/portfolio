@@ -30,14 +30,20 @@ function waterPath(time: number) {
   return `${path} Z`
 }
 
-export function SidebarBackground({ children }: { children: React.ReactNode }) {
+export function SidebarBackground({
+  children,
+  edge = 'right',
+}: {
+  children: React.ReactNode
+  edge?: 'left' | 'right'
+}) {
   const gradientId = useId()
   const time = useTime()
   const wavePath = useTransform(time, waterPath)
 
   return (
     <aside
-      className="relative w-full lg:h-screen lg:w-80"
+      className="relative h-full w-full"
       style={{
         backgroundImage:
           'linear-gradient(to bottom in srgb, var(--color-blue-950), var(--color-blue-800))',
@@ -64,12 +70,13 @@ export function SidebarBackground({ children }: { children: React.ReactNode }) {
           />
         ))}
       </div>
-      <div className="relative z-10 flex flex-col gap-5 p-6 sm:p-10 lg:-space-y-1 lg:gap-4">
+      <div className="relative z-10 h-full overflow-y-auto px-6 pb-10 pt-24 lg:p-10">
         {children}
       </div>
 
       <svg
-        className="absolute left-full top-0 hidden h-full w-18 lg:block"
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-0 h-full w-12 lg:w-18 ${edge === 'left' ? 'right-full -scale-x-100' : 'left-full'}`}
         viewBox="0 0 100 1000"
         preserveAspectRatio="none"
       >
