@@ -30,12 +30,14 @@ const fadeVariants: Variants = {
 }
 
 export function AboutSection({
+  skipIntro = false,
   onIntroComplete,
 }: {
+  skipIntro?: boolean
   onIntroComplete?: () => void
 }) {
-  const [titleComplete, setTitleComplete] = useState(false)
-  const [subtitleComplete, setSubtitleComplete] = useState(false)
+  const [titleComplete, setTitleComplete] = useState(skipIntro)
+  const [subtitleComplete, setSubtitleComplete] = useState(skipIntro)
 
   return (
     <section
@@ -45,7 +47,7 @@ export function AboutSection({
       <div className="min-w-0 max-w-4xl">
         <motion.div
           className="mb-7 flex flex-wrap text-[clamp(2.5rem,5vw,6rem)] font-black leading-[0.98] tracking-tight text-blue-950"
-          initial="hidden"
+          initial={skipIntro ? false : 'hidden'}
           animate="visible"
           transition={{ staggerChildren: 0.045, delayChildren: 0.18 }}
           aria-label={title}
@@ -69,7 +71,7 @@ export function AboutSection({
 
         <motion.p
           className="mb-8 text-xl font-semibold uppercase tracking-[0.16em] text-blue-700 sm:text-2xl"
-          initial="hidden"
+          initial={skipIntro ? false : 'hidden'}
           animate={titleComplete ? 'visible' : 'hidden'}
           variants={copyVariants}
           onAnimationComplete={() => {
@@ -84,7 +86,7 @@ export function AboutSection({
 
         <motion.div
           className="max-w-2xl space-y-5 text-lg leading-relaxed text-blue-950/75 sm:text-xl"
-          initial="hidden"
+          initial={skipIntro ? false : 'hidden'}
           animate={subtitleComplete ? 'visible' : 'hidden'}
           variants={fadeVariants}
         >
@@ -112,7 +114,7 @@ export function AboutSection({
         src="/headshot.png"
         alt="Noah Finney"
         className="order-first mx-auto size-40 shrink-0 rounded-full object-cover shadow-2xl ring-8 ring-white sm:size-48 2xl:order-last 2xl:mx-0 2xl:size-64 2xl:ring-12"
-        initial={{ opacity: 0, scale: 0.86, y: 18 }}
+        initial={skipIntro ? false : { opacity: 0, scale: 0.86, y: 18 }}
         animate={
           subtitleComplete
             ? { opacity: 1, scale: 1, y: 0 }

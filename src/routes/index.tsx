@@ -11,14 +11,18 @@ import { TechStackSection } from '../components/sections/techStackSection'
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
-  const [introComplete, setIntroComplete] = useState(false)
+  const [skipIntro] = useState(() => window.location.hash !== '')
+  const [introComplete, setIntroComplete] = useState(skipIntro)
 
   return (
     <main>
-      <AboutSection onIntroComplete={() => setIntroComplete(true)} />
+      <AboutSection
+        skipIntro={skipIntro}
+        onIntroComplete={() => setIntroComplete(true)}
+      />
 
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={skipIntro ? false : { opacity: 0 }}
         animate={{ opacity: introComplete ? 1 : 0 }}
         transition={{ duration: 0.8, ease: 'easeOut' }}
       >
