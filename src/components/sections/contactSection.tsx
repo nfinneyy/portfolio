@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons'
-import { FaGithub, FaLinkedin } from 'react-icons/fa6'
+import { FaLinkedin } from 'react-icons/fa6'
 import { MdEmail } from 'react-icons/md'
 
 type ContactLink = {
@@ -24,13 +24,13 @@ const contactLinks = [
     icon: FaLinkedin,
     external: true,
   },
-  {
-    label: 'GitHub',
-    detail: 'See what I am building',
-    href: 'https://github.com/weeboo',
-    icon: FaGithub,
-    external: true,
-  },
+  // {
+  //   label: 'GitHub',
+  //   detail: 'See what I am building',
+  //   href: 'https://github.com/weeboo',
+  //   icon: FaGithub,
+  //   external: true,
+  // },
 ] satisfies ContactLink[]
 
 export function ContactSection() {
@@ -43,7 +43,7 @@ export function ContactSection() {
         Contact
       </h2>
 
-      <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 2xl:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
         {contactLinks.map(({ label, detail, href, icon: Icon, external }) => (
           <a
             key={label}
