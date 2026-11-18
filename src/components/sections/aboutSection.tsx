@@ -95,17 +95,15 @@ export function AboutSection({
             final pixel. I like clean interfaces, useful products, and code that
             feels as good to work in as it does to use.
           </p>
-          <p>Take a look around to see what I have been making lately.</p>
           <p>
-            {' '}
-            lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec a
-            diam lectus. Sed sit amet ipsum mauris. Maecenas congue ligula ac
-            quam viverra nec consectetur ante hendrerit. Donec et mollis dolor.
-            Praesent et diam eget libero egestas mattis sit amet vitae augue.
-            Nam tincidunt congue enim, ut porta lorem lacinia consectetur. Donec
-            ut libero sed arcu vehicula ultricies a non tortor. Lorem ipsum
-            dolor sit amet, consectetur adipiscing elit. Aenean ut gravida
-            lorem. Ut turpis felis, pulvinar a semper sed, adipiscing id dolor.
+            My experience includes full-time software development at Mantiq Labs
+            and industry placements in business intelligence and digital
+            content. I completed a Level 4 Software Developer Apprenticeship
+            with a Merit.
+          </p>
+          <p>
+            Explore my technical skills, experience and projects below, or get
+            in touch to discuss a development opportunity.
           </p>
         </motion.div>
       </div>

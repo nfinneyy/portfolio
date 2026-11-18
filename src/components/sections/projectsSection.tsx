@@ -19,16 +19,10 @@ import {
   DialogTrigger,
 } from '../ui/dialog'
 
-const staticBackground = {
-  backgroundColor: '#202a32',
-}
-
 const portfolioBackground = {
   backgroundImage:
     'linear-gradient(145deg, var(--color-blue-700), var(--color-blue-950))',
 }
-
-const emptyChannels = Array.from({ length: 3 }, (_, index) => index)
 
 function PortfolioThumbnail() {
   return (
@@ -110,9 +104,15 @@ function ProjectDialogSurface({
           Portfolio
         </DialogTitle>
         <DialogDescription className="mt-4 max-w-2xl text-lg leading-relaxed text-blue-950/75">
-          A personal portfolio for showcasing my experience, technology stack,
-          and selected projects.
+          I designed and built this portfolio with React, TypeScript and
+          Tailwind CSS, using Motion for animation and TanStack Router for
+          navigation. It brings together my professional experience, technical
+          skills and contact details in a responsive interface.
         </DialogDescription>
+        <p className="mt-4 max-w-2xl leading-relaxed text-blue-950/75">
+          The site runs in Docker behind Traefik, with a GitHub Actions workflow
+          that builds and deploys updates through a self-hosted runner.
+        </p>
       </motion.div>
       {bounds && (
         <motion.div
@@ -158,7 +158,7 @@ export function ProjectsSection() {
         Projects
       </h2>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4 2xl:gap-7">
+      <div className="grid max-w-2xl grid-cols-1 gap-5">
         <Dialog open={portfolioOpen} onOpenChange={setPortfolioOpen}>
           <DialogTrigger asChild>
             <motion.button
@@ -204,23 +204,6 @@ export function ProjectsSection() {
             </AnimatePresence>
           </DialogPortal>
         </Dialog>
-
-        {emptyChannels.map((channel) => (
-          <div
-            key={channel}
-            className="relative aspect-video overflow-hidden rounded-2xl border-4 border-slate-400"
-            style={staticBackground}
-            role="img"
-            aria-label="Empty project channel"
-          >
-            <div className="project-static-noise absolute -inset-4" />
-            <div className="project-static-scanlines absolute inset-0" />
-            <div className="project-static-sweep absolute inset-x-0 h-20" />
-            <span className="absolute inset-0 z-10 flex items-center justify-center text-xl font-black uppercase tracking-[0.2em] text-black/55 sm:text-2xl">
-              Project
-            </span>
-          </div>
-        ))}
       </div>
     </section>
   )
