@@ -243,14 +243,9 @@ export function ProjectsSection() {
           }}
         >
           <DialogTrigger asChild>
-            <motion.button
-              className="group block w-full rounded-2xl text-left outline-none transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-4"
-              transition={{
-                type: 'spring',
-                stiffness: 260,
-                damping: 28,
-              }}
-              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+            <button
+              type="button"
+              className="group block w-full rounded-2xl text-left outline-none focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-4"
               aria-label={`Open ${projectName} project`}
             >
               <span
@@ -277,7 +272,7 @@ export function ProjectsSection() {
                   {projectName}
                 </span>
               </span>
-            </motion.button>
+            </button>
           </DialogTrigger>
 
           <DialogPortal forceMount>
