@@ -4,8 +4,6 @@ My personal portfolio, presenting my software development experience, technical 
 
 **Live site:** [noahfinney.com](https://noahfinney.com)
 
-**GitHub:** [nfinneyy](https://github.com/nfinneyy)
-
 ## Built with
 
 - React and TypeScript
@@ -13,6 +11,8 @@ My personal portfolio, presenting my software development experience, technical 
 - Tailwind CSS
 - Motion for animation
 - Radix UI for accessible dialog behaviour
+- Docker and Caddy for production hosting
+- GitHub Actions for automated deployment
 
 This is a client-rendered static site. It does not need an API server, database or environment variables to run locally.
 
@@ -27,6 +27,19 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000).
 
+## Run with Docker
+
+The Dockerfile builds the site with Node.js and pnpm, then serves the production files with Caddy.
+
+```bash
+docker build -t portfolio .
+docker run --rm -p 127.0.0.1:8080:80 portfolio
+```
+
+Open [localhost:8080](http://localhost:8080). This runs the production build; use `pnpm dev` for development with hot reload.
+
+The Compose file is configured for the live site's Traefik setup. Use the commands above to run the container locally without that infrastructure.
+
 ## Build and checks
 
 ```bash
@@ -38,7 +51,7 @@ pnpm check                 # Check formatting
 pnpm format                # Apply formatting and ESLint fixes
 ```
 
-There is currently no automated browser or unit test suite. Linting, type checking and a production build do not replace checking navigation, dialogs and layouts in a browser.
+There is currently no automated test suite configured in the repository.
 
 ## Project structure
 
@@ -67,4 +80,4 @@ The interface uses a blue palette, animated water effects, a subtle CRT overlay 
 
 GitHub Actions builds and deploys pushes to `main` using the repository's dedicated self-hosted Linux runner. Docker builds the static assets and Caddy serves them behind Traefik with HTTPS.
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment requirements and runner management. The workflow and Compose file are specific to this hosting setup.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for a short overview of the production setup.
