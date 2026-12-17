@@ -124,6 +124,13 @@ export function AboutSection({
             Explore my technical skills, experience and projects below, or get
             in touch to discuss a development opportunity.
           </p>
+          <a
+            href="/Noah-Finney-CV.pdf"
+            download="Noah-Finney-CV.pdf"
+            className="inline-flex items-center rounded-lg bg-blue-950 px-6 py-3 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+          >
+            Download CV (PDF)
+          </a>
         </motion.div>
       </div>
 

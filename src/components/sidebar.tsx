@@ -3,7 +3,7 @@ import { SidebarBackground } from './sidebarBackground'
 import { motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { FiMenu, FiX } from 'react-icons/fi'
+import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
 
 const navigationItems = [
   { id: 'about', label: 'About Me', rotate: -2 },
@@ -91,6 +91,15 @@ function SidebarLinks({
           </a>
         </span>
       ))}
+      <a
+        href="/Noah-Finney-CV.pdf"
+        download="Noah-Finney-CV.pdf"
+        className="sidebar-link relative inline-flex w-fit max-w-full items-center gap-2 text-3xl font-bold text-blue-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white"
+        style={{ transform: 'rotate(-2deg)' }}
+      >
+        Download CV
+        <FiArrowUpRight className="size-8 shrink-0" aria-hidden="true" />
+      </a>
     </nav>
   )
 }
