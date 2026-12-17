@@ -20,7 +20,11 @@ const projectName = 'Portfolio'
 const portfolioBackground = {
   backgroundImage:
     'linear-gradient(145deg, var(--color-blue-700), var(--color-blue-950))',
-  boxShadow: '0 12px 28px -12px rgb(23 37 84 / 45%)',
+}
+
+const captionShade = {
+  background:
+    'linear-gradient(to top, rgb(8 15 40 / 92%), rgb(8 15 40 / 40%) 32%, transparent 65%)',
 }
 
 function PortfolioThumbnail({ decorative = false }: { decorative?: boolean }) {
@@ -160,12 +164,34 @@ function ProjectDialogSurface({
             }}
           >
             <PortfolioThumbnail decorative />
+            <motion.div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={captionShade}
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 0 }}
+              exit={{ opacity: 1 }}
+              transition={{ duration: reducedMotion ? 0 : 0.4 }}
+            />
           </motion.div>
           <motion.div
             aria-hidden="true"
-            initial={reducedMotion ? { opacity: 0 } : captionTransform()}
-            animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-            variants={{ collapsed: captionTransform }}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { ...captionTransform(), color: '#ffffff' }
+            }
+            animate={{
+              x: 0,
+              y: 0,
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+              color: '#172554',
+            }}
+            variants={{
+              collapsed: () => ({ ...captionTransform(), color: '#ffffff' }),
+            }}
             exit={reducedMotion ? { opacity: 0 } : 'collapsed'}
             transition={{
               duration: reducedMotion ? 0 : 0.4,
@@ -229,7 +255,7 @@ export function ProjectsSection() {
             >
               <span
                 ref={imageRef}
-                className="block aspect-video overflow-hidden rounded-2xl border-4 border-slate-300"
+                className="relative block aspect-video overflow-hidden rounded-2xl border-4 border-slate-300"
                 style={portfolioBackground}
               >
                 <span
@@ -237,14 +263,19 @@ export function ProjectsSection() {
                   style={{ opacity: contentPresent ? 0 : 1 }}
                 >
                   <PortfolioThumbnail decorative />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={captionShade}
+                  />
                 </span>
-              </span>
-              <span
-                ref={captionRef}
-                className="mt-5 inline-block text-2xl font-black leading-none tracking-tight text-blue-950"
-                style={{ opacity: contentPresent ? 0 : 1 }}
-              >
-                {projectName}
+                <span
+                  ref={captionRef}
+                  className="absolute bottom-5 left-5 inline-block text-2xl font-black leading-none tracking-tight text-white sm:bottom-6 sm:left-6 sm:text-3xl"
+                  style={{ opacity: contentPresent ? 0 : 1 }}
+                >
+                  {projectName}
+                </span>
               </span>
             </motion.button>
           </DialogTrigger>
