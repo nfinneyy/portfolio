@@ -2,7 +2,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { FiX } from 'react-icons/fi'
+import { FiExternalLink, FiGithub, FiX } from 'react-icons/fi'
 
 import {
   Dialog,
@@ -137,6 +137,17 @@ function ProjectDialogSurface({
           The site runs in Docker behind Traefik, with a GitHub Actions workflow
           that builds and deploys updates through a self-hosted runner.
         </p>
+        <a
+          href="https://github.com/nfinneyy/portfolio"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-blue-950 px-4 py-2 font-bold text-blue-950 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+        >
+          <FiGithub className="size-5" aria-hidden="true" />
+          View source on GitHub
+          <FiExternalLink className="size-4" aria-hidden="true" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </motion.div>
       {bounds && (
         <>
@@ -250,7 +261,7 @@ export function ProjectsSection() {
             >
               <span
                 ref={imageRef}
-                className="relative block aspect-video overflow-hidden rounded-2xl border-4 border-slate-300"
+                className="relative block aspect-video overflow-hidden rounded-2xl border-4 border-blue-950"
                 style={portfolioBackground}
               >
                 <span
