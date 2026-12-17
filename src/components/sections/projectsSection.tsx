@@ -21,6 +21,7 @@ type Project = {
   image: string
   imageAlt: string
   repository: string
+  liveUrl?: string
   description: string
   details: string[]
 }
@@ -44,6 +45,7 @@ const projects: Project[] = [
     image: '/images/barbershop-preview.webp',
     imageAlt: 'Screenshot of the mock barbershop homepage',
     repository: 'https://github.com/nfinneyy/barbersite',
+    liveUrl: 'https://barber.noahfinney.com',
     description:
       'A mock barbershop website I built with Astro, TypeScript and Tailwind CSS, backed by Supabase. Visitors can choose a service, check available appointments and complete a booking without creating an account.',
     details: [
@@ -191,17 +193,31 @@ function ProjectDialogSurface({
             {detail}
           </p>
         ))}
-        <a
-          href={project.repository}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-blue-950 px-4 py-2 font-bold text-blue-950 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
-        >
-          <FiGithub className="size-5" aria-hidden="true" />
-          View source on GitHub
-          <FiExternalLink className="size-4" aria-hidden="true" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-blue-950 bg-blue-950 px-4 py-2 font-bold text-white transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 active:border-blue-700 active:bg-blue-700"
+            >
+              Visit live site
+              <FiExternalLink className="size-4" aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+          <a
+            href={project.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-blue-950 px-4 py-2 font-bold text-blue-950 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 active:bg-blue-200"
+          >
+            <FiGithub className="size-5" aria-hidden="true" />
+            View source on GitHub
+            <FiExternalLink className="size-4" aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
       </motion.div>
       {bounds && (
         <>
