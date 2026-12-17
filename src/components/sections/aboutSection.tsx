@@ -1,3 +1,4 @@
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { motion } from 'motion/react'
 import type { Variants } from 'motion/react'
 import { useState } from 'react'
@@ -5,6 +6,13 @@ import { useState } from 'react'
 const title = 'Hello, I am Noah Finney'
 
 const letterVariants: Variants = {
+  static: {
+    opacity: 1,
+    y: 0,
+    rotate: 0,
+    scale: 1,
+    transition: { duration: 0 },
+  },
   hidden: { opacity: 0, y: 34, rotate: -8, scale: 0.7 },
   visible: {
     opacity: 1,
@@ -16,6 +24,7 @@ const letterVariants: Variants = {
 }
 
 const copyVariants: Variants = {
+  static: { opacity: 1, x: 0, transition: { duration: 0 } },
   hidden: { opacity: 0, x: -42 },
   visible: {
     opacity: 1,
@@ -25,6 +34,7 @@ const copyVariants: Variants = {
 }
 
 const fadeVariants: Variants = {
+  static: { opacity: 1, transition: { duration: 0 } },
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.8, ease: 'easeOut' } },
 }
@@ -36,20 +46,27 @@ export function AboutSection({
   skipIntro?: boolean
   onIntroComplete?: () => void
 }) {
+  const reducedMotion = useReducedMotion()
+  const immediate = skipIntro || reducedMotion
   const [titleComplete, setTitleComplete] = useState(skipIntro)
   const [subtitleComplete, setSubtitleComplete] = useState(skipIntro)
 
   return (
     <section
       id="about"
+      aria-labelledby="about-heading"
       className="flex flex-col items-start justify-between gap-10 px-5 pb-16 pt-24 2xl:flex-row sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
       <div className="min-w-0 max-w-4xl">
-        <motion.div
+        <motion.h1
+          id="about-heading"
           className="mb-7 flex flex-wrap text-[clamp(2.5rem,5vw,6rem)] font-black leading-[0.98] tracking-tight text-blue-950"
-          initial={skipIntro ? false : 'hidden'}
-          animate="visible"
-          transition={{ staggerChildren: 0.045, delayChildren: 0.18 }}
+          initial={immediate ? false : 'hidden'}
+          animate={immediate ? 'static' : 'visible'}
+          transition={{
+            staggerChildren: immediate ? 0 : 0.045,
+            delayChildren: immediate ? 0 : 0.18,
+          }}
           aria-label={title}
           onAnimationComplete={() => setTitleComplete(true)}
         >
@@ -67,12 +84,12 @@ export function AboutSection({
               ))}
             </span>
           ))}
-        </motion.div>
+        </motion.h1>
 
         <motion.p
           className="mb-8 text-xl font-semibold uppercase tracking-[0.16em] text-blue-700 sm:text-2xl"
-          initial={skipIntro ? false : 'hidden'}
-          animate={titleComplete ? 'visible' : 'hidden'}
+          initial={immediate ? false : 'hidden'}
+          animate={immediate ? 'static' : titleComplete ? 'visible' : 'hidden'}
           variants={copyVariants}
           onAnimationComplete={() => {
             if (titleComplete) {
@@ -86,8 +103,10 @@ export function AboutSection({
 
         <motion.div
           className="max-w-2xl space-y-5 text-lg leading-relaxed text-blue-950/75 sm:text-xl"
-          initial={skipIntro ? false : 'hidden'}
-          animate={subtitleComplete ? 'visible' : 'hidden'}
+          initial={immediate ? false : 'hidden'}
+          animate={
+            immediate ? 'static' : subtitleComplete ? 'visible' : 'hidden'
+          }
           variants={fadeVariants}
         >
           <p>
@@ -112,13 +131,13 @@ export function AboutSection({
         src="/headshot.png"
         alt="Noah Finney"
         className="order-first mx-auto size-40 shrink-0 rounded-full object-cover shadow-2xl ring-8 ring-white sm:size-48 2xl:order-last 2xl:mx-0 2xl:size-64 2xl:ring-12"
-        initial={skipIntro ? false : { opacity: 0, scale: 0.86, y: 18 }}
+        initial={immediate ? false : { opacity: 0, scale: 0.86, y: 18 }}
         animate={
-          subtitleComplete
+          immediate || subtitleComplete
             ? { opacity: 1, scale: 1, y: 0 }
             : { opacity: 0, scale: 0.86, y: 18 }
         }
-        transition={{ duration: 0.8, ease: 'easeOut' }}
+        transition={{ duration: reducedMotion ? 0 : 0.8, ease: 'easeOut' }}
       />
     </section>
   )

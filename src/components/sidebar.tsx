@@ -1,5 +1,5 @@
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { SidebarBackground } from './sidebarBackground'
-import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -9,61 +9,128 @@ function SidebarButton({
   to,
   rotate = 0,
   children,
+  active,
+  onNavigate,
 }: {
   to: string
   rotate: number
   children: React.ReactNode
+  active: boolean
+  onNavigate: () => void
 }) {
+  const reducedMotion = useReducedMotion()
   return (
     <motion.span
       initial={{ rotate: rotate }}
-      whileHover={{
-        scale: 1.15,
-        y: -6,
-        rotate: rotate - 2,
-      }}
+      whileHover={
+        reducedMotion
+          ? undefined
+          : {
+              scale: 1.15,
+              y: -6,
+              rotate: rotate - 2,
+            }
+      }
       transition={{
         type: 'spring',
         stiffness: 350,
         damping: 9,
       }}
-      className={`text-blue-200 text-4xl font-bold hover:text-black transition-colors`}
+      className="relative w-fit max-w-full text-4xl font-bold"
     >
-      <Link to={to}>{children}</Link>
+      <a
+        href={to}
+        aria-current={active ? 'location' : undefined}
+        onClick={onNavigate}
+        className="sidebar-link relative isolate inline-block text-blue-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white"
+      >
+        {children}
+      </a>
     </motion.span>
   )
 }
 
-function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
+const navigationItems = [
+  { id: 'about', label: 'About Me', rotate: -2 },
+  { id: 'tech-stack', label: 'Tech Stack', rotate: 2 },
+  { id: 'experience', label: 'Experience', rotate: 2 },
+  { id: 'projects', label: 'Projects', rotate: -2 },
+  { id: 'contact', label: 'Contact', rotate: 2 },
+]
+
+function SidebarLinks({
+  activeSection,
+  onNavigate,
+}: {
+  activeSection: string
+  onNavigate: (id: string) => void
+}) {
   return (
     <nav
       aria-label="Main navigation"
-      onClick={(event) => {
-        if ((event.target as HTMLElement).closest('a')) onNavigate?.()
-      }}
       className="flex flex-col gap-5 lg:-space-y-1 lg:gap-4"
     >
-      <SidebarButton to="/#about" rotate={-2}>
-        About Me
-      </SidebarButton>
-      <SidebarButton to="/#tech-stack" rotate={2}>
-        Tech Stack
-      </SidebarButton>
-      <SidebarButton to="/#experience" rotate={2}>
-        Experience
-      </SidebarButton>
-      <SidebarButton to="/#projects" rotate={-2}>
-        Projects
-      </SidebarButton>
-      <SidebarButton to="/#contact" rotate={2}>
-        Contact
-      </SidebarButton>
+      {navigationItems.map(({ id, label, rotate }) => (
+        <SidebarButton
+          key={id}
+          to={`/#${id}`}
+          rotate={rotate}
+          active={activeSection === id}
+          onNavigate={() => onNavigate(id)}
+        >
+          {label}
+        </SidebarButton>
+      ))}
     </nav>
   )
 }
 
 export function Sidebar() {
   const [open, setOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('about')
+
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const sections = navigationItems
+        .map(({ id }) => document.getElementById(id))
+        .filter((section): section is HTMLElement => section !== null)
+      if (!sections.length) return
+
+      const readingLine = Math.min(window.innerHeight * 0.35, 240)
+      let current = sections[0].id
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingLine) {
+          current = section.id
+        }
+      }
+      // The last section may be too short to reach the reading line.
+      if (
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 2
+      ) {
+        current = sections[sections.length - 1].id
+      }
+      setActiveSection(current)
+    }
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    scheduleUpdate()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    window.addEventListener('hashchange', scheduleUpdate)
+    window.addEventListener('load', scheduleUpdate)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('hashchange', scheduleUpdate)
+      window.removeEventListener('load', scheduleUpdate)
+    }
+  }, [])
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 64rem)')
@@ -76,9 +143,15 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="sticky top-0 z-40 hidden h-screen w-80 shrink-0 lg:block">
+      <aside
+        aria-label="Site navigation"
+        className="sticky top-0 z-40 hidden h-screen w-80 shrink-0 lg:block"
+      >
         <SidebarBackground>
-          <SidebarLinks />
+          <SidebarLinks
+            activeSection={activeSection}
+            onNavigate={setActiveSection}
+          />
         </SidebarBackground>
       </aside>
       <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -108,7 +181,13 @@ export function Sidebar() {
                   <FiX className="size-6" aria-hidden="true" />
                 </button>
               </Dialog.Close>
-              <SidebarLinks onNavigate={() => setOpen(false)} />
+              <SidebarLinks
+                activeSection={activeSection}
+                onNavigate={(id) => {
+                  setActiveSection(id)
+                  setOpen(false)
+                }}
+              />
             </SidebarBackground>
           </Dialog.Content>
         </Dialog.Portal>

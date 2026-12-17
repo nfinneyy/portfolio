@@ -14,7 +14,7 @@ const entries: Milestone[] = [
   {
     name: 'Endon High School',
     summary: '11 GCSEs, including Computer Science at grade 8.',
-    dates: '2017–2022',
+    dates: '2017\u20132022',
     description:
       'Achieved 11 GCSEs, including Computer Science (8), Maths (7), English Language (7) and English Literature (7).',
   },
@@ -22,23 +22,23 @@ const entries: Milestone[] = [
     name: 'Newcastle College',
     summary:
       'T Level in Digital Production, Design and Development. Distinction.',
-    dates: '2022–2024',
+    dates: '2022\u20132024',
     qualification:
-      'T Level in Digital Production, Design and Development · Distinction',
+      'T Level in Digital Production, Design and Development \u00b7 Distinction',
     description:
       'Achieved an A overall in my first year, with an A in exams and an A* in the employer project. Graduated with a Distinction and completed two industry placements.',
   },
   {
     name: 'Citizens Advice Bureau',
     summary: 'Social media placement as part of my T Level.',
-    dates: 'October 2022–July 2023',
+    dates: 'October 2022\u2013July 2023',
     description:
       'Created and scheduled social media content, using analytics to improve timing. Worked with Canva, SilverStripe and SEO techniques to support website traffic.',
   },
   {
     name: 'Blue Bay Travel',
     summary: 'Business intelligence placement as part of my T Level.',
-    dates: 'November 2023–July 2024',
+    dates: 'November 2023\u2013July 2024',
     description:
       'Used Parsio and a Flask webhook to extract email invoice data into Google BigQuery. Queried and verified customer data with SQL and JSON, collaborating with developers and analysts on dashboards for internal teams.',
   },
@@ -47,7 +47,7 @@ const entries: Milestone[] = [
     featured: true,
     summary:
       'Full-time software development at Giv AI Labs, formerly GivEducation.',
-    dates: 'September 2024–Present',
+    dates: 'September 2024\u2013Present',
     description:
       'Combined full-time software development with my Level 4 apprenticeship, covering software design, development, testing, version control and stakeholder communication. Joined GivEducation in September 2024, now Giv AI Labs under the Mantiq Labs branding. Mantiq Learn is a website product of the company.',
   },
@@ -176,9 +176,13 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
+      aria-labelledby="experience-heading"
       className="px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
-      <h2 className="mb-12 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950">
+      <h2
+        id="experience-heading"
+        className="mb-12 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950"
+      >
         Experience
       </h2>
       <div className="space-y-16 sm:space-y-20">

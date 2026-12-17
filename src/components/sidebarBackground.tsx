@@ -1,3 +1,4 @@
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { motion, useTime, useTransform } from 'motion/react'
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
@@ -38,11 +39,14 @@ export function SidebarBackground({
   edge?: 'left' | 'right'
 }) {
   const gradientId = useId()
+  const reducedMotion = useReducedMotion()
   const time = useTime()
-  const wavePath = useTransform(time, waterPath)
+  const wavePath = useTransform(time, (value) =>
+    waterPath(reducedMotion ? 0 : value),
+  )
 
   return (
-    <aside
+    <div
       className="relative h-full w-full"
       style={{
         backgroundImage:
@@ -103,6 +107,6 @@ export function SidebarBackground({
         {/* actual water */}
         <motion.path d={wavePath} fill={`url(#${gradientId})`} />
       </svg>
-    </aside>
+    </div>
   )
 }

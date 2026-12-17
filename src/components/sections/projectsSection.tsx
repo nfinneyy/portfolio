@@ -1,9 +1,5 @@
-import {
-  AnimatePresence,
-  motion,
-  useIsPresent,
-  useReducedMotion,
-} from 'motion/react'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { FiX } from 'react-icons/fi'
@@ -78,7 +74,7 @@ function ProjectDialogSurface({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: reducedMotion ? 0.1 : 0.18 }}
+        transition={{ duration: reducedMotion ? 0 : 0.18 }}
         className="max-h-[85dvh] overflow-y-auto rounded-[2rem] border-4 border-blue-950 bg-blue-50 p-5 shadow-2xl sm:p-10"
       >
         <div className="mb-4 flex justify-end">
@@ -125,7 +121,7 @@ function ProjectDialogSurface({
             if (isPresent) setSettled(true)
           }}
           transition={{
-            duration: reducedMotion ? 0.1 : 0.35,
+            duration: reducedMotion ? 0 : 0.35,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="pointer-events-none fixed overflow-hidden rounded-2xl border-4 border-blue-950"
@@ -146,15 +142,20 @@ function ProjectDialogSurface({
 }
 
 export function ProjectsSection() {
+  const reducedMotion = useReducedMotion()
   const [portfolioOpen, setPortfolioOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   return (
     <section
       id="projects"
+      aria-labelledby="projects-heading"
       className=" px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
-      <h2 className="mb-14 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950">
+      <h2
+        id="projects-heading"
+        className="mb-14 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950"
+      >
         Projects
       </h2>
 
@@ -170,7 +171,7 @@ export function ProjectsSection() {
                 stiffness: 260,
                 damping: 28,
               }}
-              whileTap={{ scale: 0.97 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
               aria-label="Open Portfolio project"
             >
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/20%),transparent_45%)]" />
@@ -190,7 +191,7 @@ export function ProjectsSection() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.35 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.35 }}
                   />
                 </DialogOverlay>
               )}

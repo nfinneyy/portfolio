@@ -68,9 +68,13 @@ export function TechStackSection() {
   return (
     <section
       id="tech-stack"
+      aria-labelledby="tech-stack-heading"
       className="px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
-      <h2 className="mb-14 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950">
+      <h2
+        id="tech-stack-heading"
+        className="mb-14 text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950"
+      >
         Tech Stack
       </h2>
 

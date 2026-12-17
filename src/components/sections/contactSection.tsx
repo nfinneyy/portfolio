@@ -37,9 +37,13 @@ export function ContactSection() {
   return (
     <section
       id="contact"
+      aria-labelledby="contact-heading"
       className="flex flex-col justify-center px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
-      <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950">
+      <h2
+        id="contact-heading"
+        className="text-[clamp(2.5rem,6vw,5rem)] font-black leading-none tracking-tight text-blue-950"
+      >
         Contact
       </h2>
 
@@ -50,7 +54,7 @@ export function ContactSection() {
             href={href}
             target={external ? '_blank' : undefined}
             rel={external ? 'noreferrer' : undefined}
-            className="group flex min-w-0 flex-col items-center text-center text-blue-950 outline-none"
+            className="group flex min-w-0 flex-col items-center text-center text-blue-950 outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-4"
           >
             <Icon
               className="size-20 transition-transform duration-200 group-hover:-translate-y-2 group-hover:scale-110 group-focus-visible:-translate-y-2 group-focus-visible:scale-110 sm:size-24"
