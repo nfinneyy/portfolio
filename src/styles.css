@@ -19,10 +19,15 @@
     ::-webkit-scrollbar {
       width: 10px;
       height: 10px;
+      background: transparent;
     }
 
     ::-webkit-scrollbar-track {
       margin: 12px;
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-track-piece {
       background: transparent;
     }
 
