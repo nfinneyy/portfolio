@@ -20,13 +20,27 @@ type Project = {
   name: string
   image: string
   imageAlt: string
-  repository: string
+  repository?: string
   liveUrl?: string
   description: string
   details: string[]
 }
 
 const projects: Project[] = [
+  {
+    id: 'maths-studio',
+    name: 'Maths Studio',
+    image: '/images/maths-studio-preview.webp',
+    imageAlt:
+      'Maths worksheet editor showing visual addition questions and an inspector panel',
+    description:
+      'An AI-powered maths worksheet studio I developed within Mantiq Learn, an existing education platform. Teachers generate questions and visual activities, edit individual question blocks in React, save their resources and export worksheets for classroom use.',
+    details: [
+      'I designed a typed worksheet schema and a reusable React and SVG rendering engine for Concrete, Pictorial and Abstract learning. AI responses are validated as structured data before rendering, keeping mathematical diagrams under application control.',
+      'Automated unit tests cover answer comparison, including equivalent fractions, mixed numbers and incorrect answers. Playwright tests exercise teacher-facing journeys. The feature combines a React and TypeScript interface with FastAPI and PostgreSQL JSONB storage, with ownership enforced through row-level security.',
+      'My contribution covered requirements, design, implementation, testing and iterative delivery of this feature within the wider team. Stakeholder feedback shaped the editing studio, differentiated difficulty, worksheet storage and export.',
+    ],
+  },
   {
     id: 'portfolio',
     name: 'Portfolio',
@@ -193,31 +207,35 @@ function ProjectDialogSurface({
             {detail}
           </p>
         ))}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-blue-950 bg-blue-950 px-4 py-2 font-bold text-white transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 active:border-blue-700 active:bg-blue-700"
-            >
-              Visit live site
-              <FiExternalLink className="size-4" aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-          <a
-            href={project.repository}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-blue-950 px-4 py-2 font-bold text-blue-950 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 active:bg-blue-200"
-          >
-            <FiGithub className="size-5" aria-hidden="true" />
-            View source on GitHub
-            <FiExternalLink className="size-4" aria-hidden="true" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </div>
+        {(project.liveUrl || project.repository) && (
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-blue-950 bg-blue-950 px-4 py-2 font-bold text-white transition-colors hover:border-blue-800 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 active:border-blue-700 active:bg-blue-700"
+              >
+                Visit live site
+                <FiExternalLink className="size-4" aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+            {project.repository && (
+              <a
+                href={project.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-blue-950 px-4 py-2 font-bold text-blue-950 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 active:bg-blue-200"
+              >
+                <FiGithub className="size-5" aria-hidden="true" />
+                View source on GitHub
+                <FiExternalLink className="size-4" aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
+        )}
       </motion.div>
       {bounds && (
         <>
