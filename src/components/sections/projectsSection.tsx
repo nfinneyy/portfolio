@@ -20,13 +20,18 @@ const portfolioBackground = {
     'linear-gradient(145deg, var(--color-blue-700), var(--color-blue-950))',
 }
 
-function PortfolioThumbnail() {
+function PortfolioThumbnail({ decorative = false }: { decorative?: boolean }) {
   return (
-    <div className="flex h-full items-center justify-center bg-blue-950/20">
-      <span className="text-3xl font-black text-white sm:text-6xl">
-        Portfolio
-      </span>
-    </div>
+    <img
+      src="/images/portfolio-preview.webp"
+      alt={decorative ? '' : "Screenshot of Noah Finney's portfolio homepage"}
+      width={1920}
+      height={1080}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className="h-full w-full object-cover"
+    />
   )
 }
 
@@ -134,7 +139,7 @@ function ProjectDialogSurface({
             visibility: settled && isPresent ? 'hidden' : 'visible',
           }}
         >
-          <PortfolioThumbnail />
+          <PortfolioThumbnail decorative />
         </motion.div>
       )}
     </DialogContent>
@@ -174,12 +179,7 @@ export function ProjectsSection() {
               whileTap={reducedMotion ? undefined : { scale: 0.97 }}
               aria-label="Open Portfolio project"
             >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/20%),transparent_45%)]" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-xl font-black tracking-tight text-white drop-shadow-lg sm:text-2xl">
-                  Portfolio
-                </span>
-              </div>
+              <PortfolioThumbnail decorative />
             </motion.button>
           </DialogTrigger>
 
