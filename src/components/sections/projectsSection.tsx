@@ -15,9 +15,45 @@ import {
   DialogTrigger,
 } from '../ui/dialog'
 
-const projectName = 'Portfolio'
+type Project = {
+  id: string
+  name: string
+  image: string
+  imageAlt: string
+  repository: string
+  description: string
+  details: string[]
+}
 
-const portfolioBackground = {
+const projects: Project[] = [
+  {
+    id: 'portfolio',
+    name: 'Portfolio',
+    image: '/images/portfolio-preview.webp',
+    imageAlt: "Screenshot of Noah Finney's portfolio homepage",
+    repository: 'https://github.com/nfinneyy/portfolio',
+    description:
+      'I designed and built this portfolio with React, TypeScript and Tailwind CSS, using Motion for animation and TanStack Router for navigation. It brings together my professional experience, technical skills and contact details in a responsive interface.',
+    details: [
+      'The site runs in Docker behind Traefik, with a GitHub Actions workflow that builds and deploys updates through a self-hosted runner.',
+    ],
+  },
+  {
+    id: 'barbershop',
+    name: 'Barbershop',
+    image: '/images/barbershop-preview.webp',
+    imageAlt: 'Screenshot of the mock barbershop homepage',
+    repository: 'https://github.com/nfinneyy/barbersite',
+    description:
+      'A mock barbershop website I built with Astro, TypeScript and Tailwind CSS, backed by Supabase. Visitors can choose a service, check available appointments and complete a booking without creating an account.',
+    details: [
+      'The booking backend uses PostgreSQL constraints and transactional checks to prevent overlapping appointments. It also includes safe retries, rate limits, row-level security and optional SMS confirmations through Twilio.',
+      'I self-host the site and its booking backend with Docker on my home server as a portfolio demonstration.',
+    ],
+  },
+]
+
+const projectBackground = {
   backgroundImage:
     'linear-gradient(145deg, var(--color-blue-700), var(--color-blue-950))',
 }
@@ -27,11 +63,17 @@ const captionShade = {
     'linear-gradient(to top, rgb(8 15 40 / 92%), rgb(8 15 40 / 40%) 32%, transparent 65%)',
 }
 
-function PortfolioThumbnail({ decorative = false }: { decorative?: boolean }) {
+function ProjectThumbnail({
+  project,
+  decorative = false,
+}: {
+  project: Project
+  decorative?: boolean
+}) {
   return (
     <img
-      src="/images/portfolio-preview.webp"
-      alt={decorative ? '' : "Screenshot of Noah Finney's portfolio homepage"}
+      src={project.image}
+      alt={decorative ? '' : project.imageAlt}
       width={1920}
       height={1080}
       loading="lazy"
@@ -43,9 +85,11 @@ function PortfolioThumbnail({ decorative = false }: { decorative?: boolean }) {
 }
 
 function ProjectDialogSurface({
+  project,
   imageRef,
   captionRef,
 }: {
+  project: Project
   imageRef: RefObject<HTMLSpanElement | null>
   captionRef: RefObject<HTMLSpanElement | null>
 }) {
@@ -112,11 +156,11 @@ function ProjectDialogSurface({
           <div
             className="h-full overflow-hidden rounded-2xl border-4 border-blue-950"
             style={{
-              ...portfolioBackground,
+              ...projectBackground,
               visibility: settled && isPresent ? 'visible' : 'hidden',
             }}
           >
-            <PortfolioThumbnail />
+            <ProjectThumbnail project={project} />
           </div>
         </div>
         <DialogTitle
@@ -124,21 +168,22 @@ function ProjectDialogSurface({
           style={{ opacity: settled && isPresent ? 1 : 0 }}
         >
           <span ref={titleRef} className="inline-block">
-            {projectName}
+            {project.name}
           </span>
         </DialogTitle>
         <DialogDescription className="mt-4 max-w-2xl text-lg leading-relaxed text-blue-950/75">
-          I designed and built this portfolio with React, TypeScript and
-          Tailwind CSS, using Motion for animation and TanStack Router for
-          navigation. It brings together my professional experience, technical
-          skills and contact details in a responsive interface.
+          {project.description}
         </DialogDescription>
-        <p className="mt-4 max-w-2xl leading-relaxed text-blue-950/75">
-          The site runs in Docker behind Traefik, with a GitHub Actions workflow
-          that builds and deploys updates through a self-hosted runner.
-        </p>
+        {project.details.map((detail) => (
+          <p
+            key={detail}
+            className="mt-4 max-w-2xl leading-relaxed text-blue-950/75"
+          >
+            {detail}
+          </p>
+        ))}
         <a
-          href="https://github.com/nfinneyy/portfolio"
+          href={project.repository}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-blue-950 px-4 py-2 font-bold text-blue-950 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
@@ -166,7 +211,7 @@ function ProjectDialogSurface({
             }}
             className="pointer-events-none fixed overflow-hidden rounded-2xl border-4 border-blue-950"
             style={{
-              ...portfolioBackground,
+              ...projectBackground,
               left: bounds.image.left,
               top: bounds.image.top,
               width: bounds.image.width,
@@ -174,7 +219,7 @@ function ProjectDialogSurface({
               visibility: settled && isPresent ? 'hidden' : 'visible',
             }}
           >
-            <PortfolioThumbnail decorative />
+            <ProjectThumbnail project={project} decorative />
             <motion.div
               aria-hidden="true"
               className="absolute inset-0"
@@ -217,7 +262,7 @@ function ProjectDialogSurface({
               visibility: settled && isPresent ? 'hidden' : 'visible',
             }}
           >
-            {projectName}
+            {project.name}
           </motion.div>
         </>
       )}
@@ -225,18 +270,87 @@ function ProjectDialogSurface({
   )
 }
 
-export function ProjectsSection() {
+function ProjectCard({ project }: { project: Project }) {
   const reducedMotion = useReducedMotion()
-  const [portfolioOpen, setPortfolioOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const imageRef = useRef<HTMLSpanElement>(null)
   const captionRef = useRef<HTMLSpanElement>(null)
   const [contentPresent, setContentPresent] = useState(false)
 
   return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen)
+        if (nextOpen) setContentPresent(true)
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="group block w-full rounded-2xl text-left outline-none focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-4"
+          aria-label={`Open ${project.name} project`}
+        >
+          <span
+            ref={imageRef}
+            className="relative block aspect-video overflow-hidden rounded-2xl border-4 border-blue-950"
+            style={projectBackground}
+          >
+            <span
+              className="block h-full"
+              style={{ opacity: contentPresent ? 0 : 1 }}
+            >
+              <ProjectThumbnail project={project} decorative />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={captionShade}
+              />
+            </span>
+            <span
+              ref={captionRef}
+              className="absolute bottom-5 left-5 inline-block text-2xl font-black leading-none tracking-tight text-white sm:bottom-6 sm:left-6 sm:text-3xl"
+              style={{ opacity: contentPresent ? 0 : 1 }}
+            >
+              {project.name}
+            </span>
+          </span>
+        </button>
+      </DialogTrigger>
+
+      <DialogPortal forceMount>
+        <AnimatePresence onExitComplete={() => setContentPresent(false)}>
+          {open && (
+            <DialogOverlay key={`${project.id}-overlay`} asChild forceMount>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.35 }}
+              />
+            </DialogOverlay>
+          )}
+
+          {open && (
+            <ProjectDialogSurface
+              key={`${project.id}-content`}
+              project={project}
+              imageRef={imageRef}
+              captionRef={captionRef}
+            />
+          )}
+        </AnimatePresence>
+      </DialogPortal>
+    </Dialog>
+  )
+}
+
+export function ProjectsSection() {
+  return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className=" px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
+      className="px-5 py-16 sm:px-10 sm:py-20 xl:px-16 2xl:px-24"
     >
       <h2
         id="projects-heading"
@@ -245,70 +359,10 @@ export function ProjectsSection() {
         Projects
       </h2>
 
-      <div className="grid max-w-2xl grid-cols-1 gap-5">
-        <Dialog
-          open={portfolioOpen}
-          onOpenChange={(open) => {
-            setPortfolioOpen(open)
-            if (open) setContentPresent(true)
-          }}
-        >
-          <DialogTrigger asChild>
-            <button
-              type="button"
-              className="group block w-full rounded-2xl text-left outline-none focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-4"
-              aria-label={`Open ${projectName} project`}
-            >
-              <span
-                ref={imageRef}
-                className="relative block aspect-video overflow-hidden rounded-2xl border-4 border-blue-950"
-                style={portfolioBackground}
-              >
-                <span
-                  className="block h-full"
-                  style={{ opacity: contentPresent ? 0 : 1 }}
-                >
-                  <PortfolioThumbnail decorative />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={captionShade}
-                  />
-                </span>
-                <span
-                  ref={captionRef}
-                  className="absolute bottom-5 left-5 inline-block text-2xl font-black leading-none tracking-tight text-white sm:bottom-6 sm:left-6 sm:text-3xl"
-                  style={{ opacity: contentPresent ? 0 : 1 }}
-                >
-                  {projectName}
-                </span>
-              </span>
-            </button>
-          </DialogTrigger>
-
-          <DialogPortal forceMount>
-            <AnimatePresence onExitComplete={() => setContentPresent(false)}>
-              {portfolioOpen && (
-                <DialogOverlay key="portfolio-overlay" asChild forceMount>
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reducedMotion ? 0 : 0.35 }}
-                  />
-                </DialogOverlay>
-              )}
-
-              {portfolioOpen && (
-                <ProjectDialogSurface
-                  key="portfolio-content"
-                  imageRef={imageRef}
-                  captionRef={captionRef}
-                />
-              )}
-            </AnimatePresence>
-          </DialogPortal>
-        </Dialog>
+      <div className="grid max-w-6xl grid-cols-1 gap-6 xl:grid-cols-2">
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))}
       </div>
     </section>
   )
