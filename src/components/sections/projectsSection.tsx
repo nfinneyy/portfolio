@@ -15,9 +15,12 @@ import {
   DialogTrigger,
 } from '../ui/dialog'
 
+const projectName = 'Portfolio'
+
 const portfolioBackground = {
   backgroundImage:
     'linear-gradient(145deg, var(--color-blue-700), var(--color-blue-950))',
+  boxShadow: '0 12px 28px -12px rgb(23 37 84 / 45%)',
 }
 
 function PortfolioThumbnail({ decorative = false }: { decorative?: boolean }) {
@@ -36,22 +39,29 @@ function PortfolioThumbnail({ decorative = false }: { decorative?: boolean }) {
 }
 
 function ProjectDialogSurface({
-  triggerRef,
+  imageRef,
+  captionRef,
 }: {
-  triggerRef: RefObject<HTMLButtonElement | null>
+  imageRef: RefObject<HTMLSpanElement | null>
+  captionRef: RefObject<HTMLSpanElement | null>
 }) {
   const thumbnailRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLSpanElement>(null)
   const reducedMotion = useReducedMotion()
   const isPresent = useIsPresent()
   const [settled, setSettled] = useState(false)
-  const [bounds, setBounds] = useState<DOMRect | null>(null)
+  const [bounds, setBounds] = useState<{
+    image: DOMRect
+    title: DOMRect
+  } | null>(null)
 
-  // The floating thumbnail is outside the scrolling panel, so it can travel
-  // back to the card without being clipped by the dialog's edges.
+  // The floating image and title sit outside the scrolling panel so they can
+  // return to the card without being clipped by the dialog's edges.
   useLayoutEffect(() => {
     const updateBounds = () => {
-      const rect = thumbnailRef.current?.getBoundingClientRect()
-      if (rect) setBounds(rect)
+      const image = thumbnailRef.current?.getBoundingClientRect()
+      const title = titleRef.current?.getBoundingClientRect()
+      if (image && title) setBounds({ image, title })
     }
     updateBounds()
     window.addEventListener('resize', updateBounds)
@@ -62,16 +72,20 @@ function ProjectDialogSurface({
     }
   }, [])
 
-  const cardTransform = () => {
-    const card = triggerRef.current?.getBoundingClientRect()
-    if (!card || !bounds) return { x: 0, y: 0, scaleX: 1, scaleY: 1 }
+  const sourceTransform = (source: HTMLElement | null, target: DOMRect) => {
+    const rect = source?.getBoundingClientRect()
+    if (!rect) return { x: 0, y: 0, scaleX: 1, scaleY: 1 }
     return {
-      x: card.left + card.width / 2 - (bounds.left + bounds.width / 2),
-      y: card.top + card.height / 2 - (bounds.top + bounds.height / 2),
-      scaleX: card.width / bounds.width,
-      scaleY: card.height / bounds.height,
+      x: rect.left + rect.width / 2 - (target.left + target.width / 2),
+      y: rect.top + rect.height / 2 - (target.top + target.height / 2),
+      scaleX: rect.width / target.width,
+      scaleY: rect.height / target.height,
     }
   }
+  const imageTransform = () =>
+    bounds ? sourceTransform(imageRef.current, bounds.image) : {}
+  const captionTransform = () =>
+    bounds ? sourceTransform(captionRef.current, bounds.title) : {}
 
   return (
     <DialogContent forceMount>
@@ -101,8 +115,13 @@ function ProjectDialogSurface({
             <PortfolioThumbnail />
           </div>
         </div>
-        <DialogTitle className="text-4xl font-black tracking-tight text-blue-950">
-          Portfolio
+        <DialogTitle
+          className="text-4xl font-black leading-none tracking-tight text-blue-950"
+          style={{ opacity: settled && isPresent ? 1 : 0 }}
+        >
+          <span ref={titleRef} className="inline-block">
+            {projectName}
+          </span>
         </DialogTitle>
         <DialogDescription className="mt-4 max-w-2xl text-lg leading-relaxed text-blue-950/75">
           I designed and built this portfolio with React, TypeScript and
@@ -116,31 +135,54 @@ function ProjectDialogSurface({
         </p>
       </motion.div>
       {bounds && (
-        <motion.div
-          aria-hidden="true"
-          initial={reducedMotion ? { opacity: 0 } : cardTransform()}
-          animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-          variants={{ collapsed: cardTransform }}
-          exit={reducedMotion ? { opacity: 0 } : 'collapsed'}
-          onAnimationComplete={() => {
-            if (isPresent) setSettled(true)
-          }}
-          transition={{
-            duration: reducedMotion ? 0 : 0.35,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="pointer-events-none fixed overflow-hidden rounded-2xl border-4 border-blue-950"
-          style={{
-            ...portfolioBackground,
-            left: bounds.left,
-            top: bounds.top,
-            width: bounds.width,
-            height: bounds.height,
-            visibility: settled && isPresent ? 'hidden' : 'visible',
-          }}
-        >
-          <PortfolioThumbnail decorative />
-        </motion.div>
+        <>
+          <motion.div
+            aria-hidden="true"
+            initial={reducedMotion ? { opacity: 0 } : imageTransform()}
+            animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
+            variants={{ collapsed: imageTransform }}
+            exit={reducedMotion ? { opacity: 0 } : 'collapsed'}
+            onAnimationComplete={() => {
+              if (isPresent) setSettled(true)
+            }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.4,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="pointer-events-none fixed overflow-hidden rounded-2xl border-4 border-blue-950"
+            style={{
+              ...portfolioBackground,
+              left: bounds.image.left,
+              top: bounds.image.top,
+              width: bounds.image.width,
+              height: bounds.image.height,
+              visibility: settled && isPresent ? 'hidden' : 'visible',
+            }}
+          >
+            <PortfolioThumbnail decorative />
+          </motion.div>
+          <motion.div
+            aria-hidden="true"
+            initial={reducedMotion ? { opacity: 0 } : captionTransform()}
+            animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
+            variants={{ collapsed: captionTransform }}
+            exit={reducedMotion ? { opacity: 0 } : 'collapsed'}
+            transition={{
+              duration: reducedMotion ? 0 : 0.4,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="pointer-events-none fixed text-4xl font-black leading-none tracking-tight text-blue-950"
+            style={{
+              left: bounds.title.left,
+              top: bounds.title.top,
+              width: bounds.title.width,
+              height: bounds.title.height,
+              visibility: settled && isPresent ? 'hidden' : 'visible',
+            }}
+          >
+            {projectName}
+          </motion.div>
+        </>
       )}
     </DialogContent>
   )
@@ -149,7 +191,9 @@ function ProjectDialogSurface({
 export function ProjectsSection() {
   const reducedMotion = useReducedMotion()
   const [portfolioOpen, setPortfolioOpen] = useState(false)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const imageRef = useRef<HTMLSpanElement>(null)
+  const captionRef = useRef<HTMLSpanElement>(null)
+  const [contentPresent, setContentPresent] = useState(false)
 
   return (
     <section
@@ -165,26 +209,48 @@ export function ProjectsSection() {
       </h2>
 
       <div className="grid max-w-2xl grid-cols-1 gap-5">
-        <Dialog open={portfolioOpen} onOpenChange={setPortfolioOpen}>
+        <Dialog
+          open={portfolioOpen}
+          onOpenChange={(open) => {
+            setPortfolioOpen(open)
+            if (open) setContentPresent(true)
+          }}
+        >
           <DialogTrigger asChild>
             <motion.button
-              ref={triggerRef}
-              className="group relative aspect-video overflow-hidden rounded-2xl border-4 border-slate-300 bg-blue-950 outline-none transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-blue-500"
-              style={portfolioBackground}
+              className="group block w-full rounded-2xl text-left outline-none transition-transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-4"
               transition={{
                 type: 'spring',
                 stiffness: 260,
                 damping: 28,
               }}
               whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-              aria-label="Open Portfolio project"
+              aria-label={`Open ${projectName} project`}
             >
-              <PortfolioThumbnail decorative />
+              <span
+                ref={imageRef}
+                className="block aspect-video overflow-hidden rounded-2xl border-4 border-slate-300"
+                style={portfolioBackground}
+              >
+                <span
+                  className="block h-full"
+                  style={{ opacity: contentPresent ? 0 : 1 }}
+                >
+                  <PortfolioThumbnail decorative />
+                </span>
+              </span>
+              <span
+                ref={captionRef}
+                className="mt-5 inline-block text-2xl font-black leading-none tracking-tight text-blue-950"
+                style={{ opacity: contentPresent ? 0 : 1 }}
+              >
+                {projectName}
+              </span>
             </motion.button>
           </DialogTrigger>
 
           <DialogPortal forceMount>
-            <AnimatePresence>
+            <AnimatePresence onExitComplete={() => setContentPresent(false)}>
               {portfolioOpen && (
                 <DialogOverlay key="portfolio-overlay" asChild forceMount>
                   <motion.div
@@ -199,7 +265,8 @@ export function ProjectsSection() {
               {portfolioOpen && (
                 <ProjectDialogSurface
                   key="portfolio-content"
-                  triggerRef={triggerRef}
+                  imageRef={imageRef}
+                  captionRef={captionRef}
                 />
               )}
             </AnimatePresence>
