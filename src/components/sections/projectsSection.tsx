@@ -54,6 +54,7 @@ const projects: Project[] = [
 ]
 
 const projectBackground = {
+  borderRadius: '3.5% / 6.222222%',
   backgroundImage:
     'linear-gradient(145deg, var(--color-blue-700), var(--color-blue-950))',
 }
@@ -130,8 +131,16 @@ function ProjectDialogSurface({
       scaleY: rect.height / target.height,
     }
   }
-  const imageTransform = () =>
-    bounds ? sourceTransform(imageRef.current, bounds.image) : {}
+  const imagePosition = () => {
+    const rect = imageRef.current?.getBoundingClientRect()
+    if (!rect) return {}
+    return {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+    }
+  }
   const captionTransform = () =>
     bounds ? sourceTransform(captionRef.current, bounds.title) : {}
 
@@ -152,9 +161,9 @@ function ProjectDialogSurface({
             <FiX className="size-7" aria-hidden="true" />
           </DialogClose>
         </div>
-        <div ref={thumbnailRef} className="mb-8 aspect-video rounded-2xl">
+        <div ref={thumbnailRef} className="mb-8 aspect-video">
           <div
-            className="h-full overflow-hidden rounded-2xl border-4 border-blue-950"
+            className="h-full overflow-hidden border-4 border-blue-950"
             style={{
               ...projectBackground,
               visibility: settled && isPresent ? 'visible' : 'hidden',
@@ -198,9 +207,19 @@ function ProjectDialogSurface({
         <>
           <motion.div
             aria-hidden="true"
-            initial={reducedMotion ? { opacity: 0 } : imageTransform()}
-            animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-            variants={{ collapsed: imageTransform }}
+            initial={
+              reducedMotion
+                ? { ...imagePosition(), opacity: 0 }
+                : imagePosition()
+            }
+            animate={{
+              left: bounds.image.left,
+              top: bounds.image.top,
+              width: bounds.image.width,
+              height: bounds.image.height,
+              opacity: 1,
+            }}
+            variants={{ collapsed: imagePosition }}
             exit={reducedMotion ? { opacity: 0 } : 'collapsed'}
             onAnimationComplete={() => {
               if (isPresent) setSettled(true)
@@ -209,13 +228,9 @@ function ProjectDialogSurface({
               duration: reducedMotion ? 0 : 0.4,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="pointer-events-none fixed overflow-hidden rounded-2xl border-4 border-blue-950"
+            className="pointer-events-none fixed overflow-hidden border-4 border-blue-950"
             style={{
               ...projectBackground,
-              left: bounds.image.left,
-              top: bounds.image.top,
-              width: bounds.image.width,
-              height: bounds.image.height,
               visibility: settled && isPresent ? 'hidden' : 'visible',
             }}
           >
@@ -293,7 +308,7 @@ function ProjectCard({ project }: { project: Project }) {
         >
           <span
             ref={imageRef}
-            className="relative block aspect-video overflow-hidden rounded-2xl border-4 border-blue-950"
+            className="relative block aspect-video overflow-hidden border-4 border-blue-950"
             style={projectBackground}
           >
             <span
