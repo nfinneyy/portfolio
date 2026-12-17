@@ -207,25 +207,10 @@ body {
   }
 }
 
-.sidebar-link::before {
-  content: '';
-  position: absolute;
-  inset: -0.1em -0.22em;
-  z-index: -1;
-  background: white;
+.nav-selection {
   clip-path: polygon(0 14%, 100% 0, 94% 100%, 0 88%);
-  opacity: 0;
-  pointer-events: none;
 }
 
-.sidebar-link[aria-current='location'],
-.sidebar-link:hover,
-.sidebar-link:focus-visible {
+.sidebar-link[aria-current='location'] {
   color: black;
-}
-
-.sidebar-link[aria-current='location']::before,
-.sidebar-link:hover::before,
-.sidebar-link:focus-visible::before {
-  opacity: 1;
 }

@@ -1,54 +1,9 @@
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { SidebarBackground } from './sidebarBackground'
 import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { FiMenu, FiX } from 'react-icons/fi'
-
-function SidebarButton({
-  to,
-  rotate = 0,
-  children,
-  active,
-  onNavigate,
-}: {
-  to: string
-  rotate: number
-  children: React.ReactNode
-  active: boolean
-  onNavigate: () => void
-}) {
-  const reducedMotion = useReducedMotion()
-  return (
-    <motion.span
-      initial={{ rotate: rotate }}
-      whileHover={
-        reducedMotion
-          ? undefined
-          : {
-              scale: 1.15,
-              y: -6,
-              rotate: rotate - 2,
-            }
-      }
-      transition={{
-        type: 'spring',
-        stiffness: 350,
-        damping: 9,
-      }}
-      className="relative w-fit max-w-full text-4xl font-bold"
-    >
-      <a
-        href={to}
-        aria-current={active ? 'location' : undefined}
-        onClick={onNavigate}
-        className="sidebar-link relative isolate inline-block text-blue-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white"
-      >
-        {children}
-      </a>
-    </motion.span>
-  )
-}
 
 const navigationItems = [
   { id: 'about', label: 'About Me', rotate: -2 },
@@ -58,6 +13,14 @@ const navigationItems = [
   { id: 'contact', label: 'Contact', rotate: 2 },
 ]
 
+type SelectionBounds = {
+  x: number
+  y: number
+  width: number
+  height: number
+  rotate: number
+}
+
 function SidebarLinks({
   activeSection,
   onNavigate,
@@ -65,21 +28,68 @@ function SidebarLinks({
   activeSection: string
   onNavigate: (id: string) => void
 }) {
+  const reducedMotion = useReducedMotion()
+  const navRef = useRef<HTMLElement>(null)
+  const [selection, setSelection] = useState<SelectionBounds | null>(null)
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const item = nav?.querySelector<HTMLElement>(
+      `[data-nav-item="${activeSection}"]`,
+    )
+    if (!nav || !item) return
+    const measure = () => {
+      setSelection({
+        x: item.offsetLeft - 8,
+        y: item.offsetTop - 4,
+        width: item.offsetWidth + 16,
+        height: item.offsetHeight + 8,
+        rotate:
+          navigationItems.find(({ id }) => id === activeSection)?.rotate ?? 0,
+      })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    observer.observe(item)
+    return () => observer.disconnect()
+  }, [activeSection])
+
   return (
     <nav
+      ref={navRef}
       aria-label="Main navigation"
-      className="flex flex-col gap-5 lg:-space-y-1 lg:gap-4"
+      className="relative isolate flex flex-col gap-5 lg:-space-y-1 lg:gap-4"
     >
+      {selection && (
+        <motion.div
+          aria-hidden="true"
+          className="nav-selection pointer-events-none absolute left-0 top-0 -z-10 bg-white"
+          initial={false}
+          animate={selection}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { type: 'spring', stiffness: 450, damping: 35 }
+          }
+        />
+      )}
       {navigationItems.map(({ id, label, rotate }) => (
-        <SidebarButton
+        <span
           key={id}
-          to={`/#${id}`}
-          rotate={rotate}
-          active={activeSection === id}
-          onNavigate={() => onNavigate(id)}
+          data-nav-item={id}
+          className="relative w-fit max-w-full text-4xl font-bold"
+          style={{ transform: `rotate(${rotate}deg)` }}
         >
-          {label}
-        </SidebarButton>
+          <a
+            href={`/#${id}`}
+            aria-current={activeSection === id ? 'location' : undefined}
+            onClick={() => onNavigate(id)}
+            className="sidebar-link relative inline-block text-blue-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white"
+          >
+            {label}
+          </a>
+        </span>
       ))}
     </nav>
   )
@@ -88,11 +98,24 @@ function SidebarLinks({
 export function Sidebar() {
   const [open, setOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('about')
+  const pendingNavigation = useRef<string | null>(null)
+  const navigationTimeout = useRef<number | undefined>(undefined)
+
+  const navigate = (id: string) => {
+    pendingNavigation.current = id
+    setActiveSection(id)
+    window.clearTimeout(navigationTimeout.current)
+    // Also release when the link points to the current position and no scroll fires.
+    navigationTimeout.current = window.setTimeout(() => {
+      pendingNavigation.current = null
+    }, 3000)
+  }
 
   useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
+      if (pendingNavigation.current) return
       const sections = navigationItems
         .map(({ id }) => document.getElementById(id))
         .filter((section): section is HTMLElement => section !== null)
@@ -115,19 +138,77 @@ export function Sidebar() {
       }
       setActiveSection(current)
     }
-    const scheduleUpdate = () => {
+    const finishNavigation = () => {
+      window.clearTimeout(navigationTimeout.current)
+      pendingNavigation.current = null
       if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    const scheduleUpdate = () => {
+      if (pendingNavigation.current) {
+        const target = document.getElementById(pendingNavigation.current)
+        if (target) {
+          const padding =
+            parseFloat(
+              getComputedStyle(document.documentElement).scrollPaddingTop,
+            ) || 0
+          const destination = Math.max(
+            0,
+            Math.min(
+              target.getBoundingClientRect().top + window.scrollY - padding,
+              document.documentElement.scrollHeight - window.innerHeight,
+            ),
+          )
+          // A pause mid-scroll is not completion: release only at the destination.
+          if (Math.abs(window.scrollY - destination) <= 2) finishNavigation()
+        }
+        return
+      }
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        [
+          'ArrowUp',
+          'ArrowDown',
+          'PageUp',
+          'PageDown',
+          'Home',
+          'End',
+          ' ',
+        ].includes(event.key)
+      ) {
+        finishNavigation()
+      }
+    }
+    const handleHashChange = () => {
+      if (
+        pendingNavigation.current &&
+        window.location.hash !== `#${pendingNavigation.current}`
+      ) {
+        finishNavigation()
+      } else {
+        scheduleUpdate()
+      }
     }
     scheduleUpdate()
     window.addEventListener('scroll', scheduleUpdate, { passive: true })
     window.addEventListener('resize', scheduleUpdate)
-    window.addEventListener('hashchange', scheduleUpdate)
+    window.addEventListener('scrollend', scheduleUpdate)
+    window.addEventListener('hashchange', handleHashChange)
+    window.addEventListener('wheel', finishNavigation, { passive: true })
+    window.addEventListener('touchstart', finishNavigation, { passive: true })
+    window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('load', scheduleUpdate)
     return () => {
       window.cancelAnimationFrame(frame)
+      window.clearTimeout(navigationTimeout.current)
       window.removeEventListener('scroll', scheduleUpdate)
       window.removeEventListener('resize', scheduleUpdate)
-      window.removeEventListener('hashchange', scheduleUpdate)
+      window.removeEventListener('scrollend', scheduleUpdate)
+      window.removeEventListener('hashchange', handleHashChange)
+      window.removeEventListener('wheel', finishNavigation)
+      window.removeEventListener('touchstart', finishNavigation)
+      window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('load', scheduleUpdate)
     }
   }, [])
@@ -148,10 +229,7 @@ export function Sidebar() {
         className="sticky top-0 z-40 hidden h-screen w-80 shrink-0 lg:block"
       >
         <SidebarBackground>
-          <SidebarLinks
-            activeSection={activeSection}
-            onNavigate={setActiveSection}
-          />
+          <SidebarLinks activeSection={activeSection} onNavigate={navigate} />
         </SidebarBackground>
       </aside>
       <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -184,7 +262,7 @@ export function Sidebar() {
               <SidebarLinks
                 activeSection={activeSection}
                 onNavigate={(id) => {
-                  setActiveSection(id)
+                  navigate(id)
                   setOpen(false)
                 }}
               />
