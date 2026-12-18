@@ -14,7 +14,7 @@
 	@analytics path /count /count.js
 	handle @analytics {
 		reverse_proxy goatcounter:8080 {
-			header_up Host stats.localhost:8081
+			header_up Host {$GOATCOUNTER_VHOST:tracking.localhost}:8081
 			header_up X-Forwarded-For {client_ip}
 		}
 	}
@@ -23,5 +23,12 @@
 		# TanStack Router handles routes in the browser.
 		try_files {path} /index.html
 		file_server
+	}
+}
+
+# Dashboard access through the host's LAN-only published port.
+:8081 {
+	reverse_proxy goatcounter:8080 {
+		header_up Host {$GOATCOUNTER_VHOST:tracking.localhost}:8081
 	}
 }

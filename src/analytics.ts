@@ -6,15 +6,36 @@ type AnalyticsEvent = {
 
 declare global {
   interface Window {
-    goatcounter?: { count?: (event: AnalyticsEvent) => void }
+    goatcounter?: { count?: (event?: AnalyticsEvent) => void }
   }
 }
 
 const pendingEvents: AnalyticsEvent[] = []
 let enabled = false
+let optedOut = false
+
+export function isAnalyticsDisabled() {
+  try {
+    return optedOut || localStorage.getItem('skipgc') === 't'
+  } catch {
+    return optedOut
+  }
+}
+
+export function disableAnalytics() {
+  optedOut = true
+  enabled = false
+  pendingEvents.length = 0
+  try {
+    localStorage.setItem('skipgc', 't')
+    return true
+  } catch {
+    return false
+  }
+}
 
 export function trackEvent(path: string, title: string) {
-  if (!enabled) return
+  if (!enabled || isAnalyticsDisabled()) return
   const event: AnalyticsEvent = { path, title, event: true }
   try {
     if (window.goatcounter?.count) window.goatcounter.count(event)
@@ -27,6 +48,7 @@ export function trackEvent(path: string, title: string) {
 export function initAnalytics() {
   if (
     enabled ||
+    isAnalyticsDisabled() ||
     !import.meta.env.PROD ||
     !['noahfinney.com', 'www.noahfinney.com'].includes(location.hostname)
   ) {
@@ -39,8 +61,13 @@ export function initAnalytics() {
   script.async = true
   script.dataset.goatcounter = '/count'
   // Link events are handled below, including links rendered inside portals.
-  script.dataset.goatcounterSettings = JSON.stringify({ no_events: true })
+  script.dataset.goatcounterSettings = JSON.stringify({
+    no_events: true,
+    no_onload: true,
+  })
   script.onload = () => {
+    if (!enabled || isAnalyticsDisabled()) return
+    window.goatcounter?.count?.()
     for (const event of pendingEvents.splice(0)) {
       trackEvent(event.path, event.title)
     }

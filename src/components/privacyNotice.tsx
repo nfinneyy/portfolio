@@ -1,4 +1,10 @@
+import { useState } from 'react'
+import { disableAnalytics, isAnalyticsDisabled } from '../analytics'
+
 export function PrivacyNotice() {
+  const [disabled, setDisabled] = useState(isAnalyticsDisabled)
+  const [sessionOnly, setSessionOnly] = useState(false)
+
   return (
     <footer className="px-5 pb-8 text-sm text-blue-950/75 sm:px-10 xl:px-16 2xl:px-24">
       <details className="max-w-xl">
@@ -7,34 +13,36 @@ export function PrivacyNotice() {
         </summary>
         <div className="mt-2 space-y-3 leading-relaxed">
           <p>
-            I use self-hosted GoatCounter to understand how this portfolio is
-            used. It counts page visits, project and navigation dialog opens,
-            link clicks and CV download clicks. It also records referring sites,
-            browser and device information, language, screen size and
-            approximate location. Analytics data stays on my server.
+            I use GoatCounter to collect website usage and device statistics to
+            help improve this site. No tracking cookies are used, and IP
+            addresses are not retained in the analytics database.
           </p>
           <p>
-            The analytics use no cookies or browser storage. IP addresses are
-            processed briefly to estimate unique visits and location, but are
-            not saved in the analytics database.
-          </p>
-          <p>
-            Read{' '}
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                setSessionOnly(!disableAnalytics())
+                setDisabled(true)
+              }}
+              className="cursor-pointer underline underline-offset-4 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 disabled:cursor-default"
+            >
+              {disabled ? 'Analytics disabled' : 'Disable analytics'}
+            </button>{' '}
+            ·{' '}
             <a
-              href="https://www.goatcounter.com/help/privacy"
+              href="https://www.goatcounter.com/help/privacy?utm_source=chatgpt.com"
               className="underline underline-offset-4 hover:text-blue-950"
             >
-              how GoatCounter handles visitor data
-            </a>{' '}
-            or{' '}
-            <a
-              href="mailto:noahfinney06@gmail.com"
-              className="underline underline-offset-4 hover:text-blue-950"
-            >
-              email me
-            </a>{' '}
-            with any privacy questions.
+              More information
+            </a>
           </p>
+          {sessionOnly && (
+            <p role="status">
+              Analytics are disabled for this page. Your browser blocked saving
+              this preference, so it will not persist after a reload.
+            </p>
+          )}
         </div>
       </details>
     </footer>
