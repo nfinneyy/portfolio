@@ -7,6 +7,7 @@ import '../styles.css'
 
 import { Sidebar } from '../components/sidebar'
 import { CustomCursor } from '../components/customMouse'
+import { PrivacyNotice } from '../components/privacyNotice'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -21,6 +22,7 @@ function RootComponent() {
         <Sidebar />
         <div className="min-w-0 flex-1 lg:ml-10">
           <Outlet />
+          <PrivacyNotice />
         </div>
       </div>
       {import.meta.env.DEV && (

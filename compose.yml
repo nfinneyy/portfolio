@@ -24,7 +24,28 @@ services:
       - 'traefik.http.middlewares.portfolio-https.redirectscheme.permanent=true'
     networks:
       - homelab
+      - analytics
+
+  goatcounter:
+    image: arp242/goatcounter:2.7.0@sha256:791df3317bf5ce379511181a4802aaf29127a318b372d4fe39ec59e1c5af44be
+    restart: unless-stopped
+    environment:
+      GOATCOUNTER_LISTEN: ':8080'
+      GOATCOUNTER_TLS: http
+      GOATCOUNTER_PUBLIC_PORT: '8081'
+    ports:
+      - '127.0.0.1:8081:8080'
+    volumes:
+      - goatcounter-data:/home/goatcounter/goatcounter-data
+    labels:
+      - 'traefik.enable=false'
+    networks:
+      - analytics
 
 networks:
+  analytics:
   homelab:
     external: true
+
+volumes:
+  goatcounter-data:

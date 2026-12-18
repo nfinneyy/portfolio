@@ -1,8 +1,27 @@
+{
+	servers {
+		# Traefik connects over the private Docker network.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
+
 :80 {
 	root * /srv
 	encode zstd gzip
 
-	# TanStack Router handles routes in the browser.
-	try_files {path} /index.html
-	file_server
+	# Only collection and its script are public; never proxy the dashboard.
+	@analytics path /count /count.js
+	handle @analytics {
+		reverse_proxy goatcounter:8080 {
+			header_up Host stats.localhost:8081
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		# TanStack Router handles routes in the browser.
+		try_files {path} /index.html
+		file_server
+	}
 }
