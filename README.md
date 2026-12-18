@@ -84,5 +84,5 @@ The production setup is documented in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 I use self-hosted GoatCounter for production analytics, with a private dashboard
 and a small expandable privacy notice below Contact. The
-[analytics notes](DEPLOYMENT.md#private-analytics) cover configuration and SSH
-access. Local development does not load analytics.
+[analytics notes](DEPLOYMENT.md#private-analytics) cover the setup and recorded
+events. Local development does not load analytics.

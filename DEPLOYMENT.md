@@ -24,5 +24,8 @@ GoatCounter runs alongside the portfolio with its SQLite database in the
 network, and binds its dashboard only to `127.0.0.1:8081` on the host.
 The portfolio's Caddy forwards only the exact `/count` and `/count.js` paths to
 GoatCounter over a separate Docker network. All other paths remain portfolio
-routes. The browser loads the locally served script only on the live domain;
-section navigation and clicks are not counted as additional pageviews.
+routes. The browser loads the locally served script only on the live domain.
+Dialog opens, link clicks, section navigation and CV download clicks are recorded
+as named events, separately from pageviews. CV events record the download action,
+not confirmation that the file was saved. Event names exclude link query strings
+and fragments, apart from the section names used for navigation events.

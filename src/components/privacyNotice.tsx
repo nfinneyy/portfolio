@@ -8,9 +8,10 @@ export function PrivacyNotice() {
         <div className="mt-2 space-y-3 leading-relaxed">
           <p>
             I use self-hosted GoatCounter to understand how this portfolio is
-            used. It counts page visits and records referring sites, browser and
-            device information, language, screen size and approximate location.
-            Analytics data stays on my server.
+            used. It counts page visits, project and navigation dialog opens,
+            link clicks and CV download clicks. It also records referring sites,
+            browser and device information, language, screen size and
+            approximate location. Analytics data stays on my server.
           </p>
           <p>
             The analytics use no cookies or browser storage. IP addresses are

@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
+import { trackEvent } from '../analytics'
 
 const navigationItems = [
   { id: 'about', label: 'About Me', rotate: -2 },
@@ -241,7 +242,13 @@ export function Sidebar() {
           <SidebarLinks activeSection={activeSection} onNavigate={navigate} />
         </SidebarBackground>
       </aside>
-      <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen)
+          if (nextOpen) trackEvent('open-navigation', 'Open mobile navigation')
+        }}
+      >
         <Dialog.Trigger asChild>
           <button
             type="button"

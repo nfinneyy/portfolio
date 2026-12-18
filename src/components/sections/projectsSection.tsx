@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { FiExternalLink, FiGithub, FiX } from 'react-icons/fi'
+import { trackEvent } from '../../analytics'
 
 import {
   Dialog,
@@ -403,7 +404,13 @@ function ProjectCard({ project }: { project: Project }) {
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen)
-        if (nextOpen) setContentPresent(true)
+        if (nextOpen) {
+          setContentPresent(true)
+          trackEvent(
+            `open-project-${project.id}`,
+            `Open project: ${project.name}`,
+          )
+        }
       }}
     >
       <DialogTrigger asChild>
